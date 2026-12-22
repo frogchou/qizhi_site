@@ -11,4 +11,4 @@
 - [智能体装配平台](studio/index.md)
 - [Agent 开发指南](developer/index.md)
 - [API 参考](api/index.md)
-- [可运行的工作台](developer/workbench.md)
+- [运维值班看板](developer/workbench.md)

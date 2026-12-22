@@ -15,7 +15,8 @@ npm run dev
 
 - [第一次使用](content/quickstart.md) · [设计理念](content/philosophy.md)
 - [让 Agent 开发工作台](content/developer/index.md) · [API 参考](content/api/index.md)
-- 单人示例可直接运行 `node public/examples/workbench.mjs`。本机打开 http://127.0.0.1:4180/ ，默认使用固定数据。
+- [运维值班看板](content/developer/workbench.md)在文档中直接演示。`npm run build` 后运行 `node dist/examples/ops.mjs`，访问 http://127.0.0.1:4181/ 。源码在 `scripts/ops/`。
+- [周会待办](content/developer/meeting.md)可直接运行 `node public/examples/workbench.mjs`。本机打开 http://127.0.0.1:4180/ ，默认使用固定数据。
 - 构建时生成 llms.txt、llms-full.txt、search.json 和每页的原文。传入 SITE_URL 还会生成 robots.txt、sitemap.xml。
 - 与装配平台源码同步时，可运行 `python scripts/check-studio.py ../qizhi_agentsmaker` 核对路由与契约。该步骤使用 Python 3.10+。
 

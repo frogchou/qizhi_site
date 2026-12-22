@@ -1,6 +1,6 @@
 # 工单网关 API
 
-把一件事交给企业已经搭好的智能工厂，拿回一张单号，再凭单号取结果。这是第三方工作台最短的接入方式。下文用 Bash、支持 `--fail-with-body` 的 curl 和 jq 尝试一次。也可以直接运行 [Node.js 示例](../developer/workbench.md)。
+把一件事交给企业已经搭好的智能工厂，拿回一张单号，再凭单号取结果。这是第三方工作台最短的接入方式。下文用 Bash、支持 `--fail-with-body` 的 curl 和 jq 尝试一次。也可以直接运行 [周会待办示例](../developer/meeting.md)。
 
 [下载 OpenAPI 3.1](../../openapi/gateway.json) · [在接口浏览器里查找](explorer.md)
 

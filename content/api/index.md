@@ -14,7 +14,7 @@
 - [接口浏览器](explorer.md)可按服务、HTTP 方法、路径和中文描述筛选，展开查看参数、请求体和返回值。
 - [事务、文件与成员](../factory/transactions.md)适合长时间协作。[知识库检索](../factory/knowledge.md)适合先展示证据再让人决定。[定时任务](../factory/schedules.md)说明怎样按时发起工单和接收通知。
 - [从一个 Skill 到正式能力](../studio/workflow.md)适合沉淀团队的工作方法。
-- [可运行的单人工作台](../developer/workbench.md)演示如何把异步接口做成页面。
+- [运维值班看板](../developer/workbench.md)演示怎样用定时任务、工单和事务做一套运维工具。[周会待办](../developer/meeting.md)演示如何用工单网关提交需求、查询进度并下载结果。
 
 ## 给代码生成工具
 

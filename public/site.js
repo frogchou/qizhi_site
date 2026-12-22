@@ -192,12 +192,10 @@ document.addEventListener('click', async (event) => {
       toast('已复制本页 Markdown 和文档地址')
     } else if (btn.closest('pre')?.dataset.agent === 'true') {
       const root = new URL(base, location.href)
-      const sources = [
-        'llms.txt',
-        'content/api/gateway.md',
-        'openapi/gateway.json',
-        'examples/workbench.mjs',
-      ]
+      const sources = document.getElementById('ops')
+        ? ['llms.txt', 'content/developer/workbench.md', 'content/factory/schedules.md',
+           'content/factory/transactions.md', 'content/factory/api.md', 'openapi/factory.json', 'examples/ops.mjs']
+        : ['llms.txt', 'content/api/gateway.md', 'openapi/gateway.json', 'examples/workbench.mjs']
       await copy(
         btn.parentElement.querySelector('code').textContent +
           '\n栖知文档与示例\n' +

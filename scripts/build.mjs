@@ -5,6 +5,7 @@ import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
 import { layout, escape, icon } from './layout.mjs'
 import { explorer, operations } from './explorer.mjs'
+import { buildOps } from './ops/build.mjs'
 
 const repo = fileURLToPath(new URL('../', import.meta.url))
 process.chdir(repo)
@@ -63,6 +64,7 @@ for (const item of fs.readdirSync('content', { recursive: true }).sort()) {
   const summary = plain(source.split('\n\n')[1] || title).slice(0, 150)
   pages.set(id, { id, file, title, source, summary, group: groups[id.split('/')[0]] || '使用指南' })
 }
+buildOps(read, write)
 const specs = fs.readdirSync('public/openapi').filter((f) => f.endsWith('.json'))
 const routes = specs
   .sort()
@@ -74,7 +76,7 @@ md.renderer.rules.fence = (tokens, i, options, context) => {
   const html = hljs.getLanguage(language)
     ? hljs.highlight(token.content, { language, ignoreIllegals: true }).value
     : escape(token.content)
-  const prompt = context.id === 'developer' && language === 'text'
+  const prompt = ['developer', 'developer/workbench'].includes(context.id) && language === 'text'
   const button = prompt ? codeButton.replace('复制代码', '复制需求和文档地址') : codeButton
   return `<pre${prompt ? ' data-agent="true"' : ''}><code class="hljs${language === 'text' ? ' wrap' : ''}">${html}</code>${button}</pre>`
 }
@@ -129,11 +131,16 @@ for (const page of pages.values()) {
         const doc = idFor(ref.slice('content/'.length))
         output = doc ? doc + '/' : ''
       }
+      if (child.type === 'link_open' && output === 'examples/ops.mjs') child.attrSet('download', 'ops.mjs')
       child.attrSet(attribute, base + output + (anchor ? '#' + anchor : ''))
     }
   }
   flush()
   let body = md.renderer.render(tokens, md.options, { id })
+  if (id === 'developer/workbench') {
+    const board = `<div id="ops" data-mode="demo"></div><script defer src="${base}examples/ops-ui.js"></script>`
+    body = body.replace('<h2 ', board + '<h2 ')
+  }
   if (id === 'api/explorer') {
     body += explorer(routes)
     for (const op of routes)
@@ -162,7 +169,8 @@ write(
     '## 从这里开始',
     '',
     `- [Agent 开发指南](${root}content/developer/index.md)`,
-    `- [可运行工作台](${root}examples/workbench.mjs)`,
+    `- [运维值班看板](${root}content/developer/workbench.md) [单文件源码](${root}examples/ops.mjs)`,
+    `- [周会待办示例](${root}examples/workbench.mjs)`,
     `- [全文](${root}llms-full.txt)`,
     '',
     '## 按工作台需求选入口',
