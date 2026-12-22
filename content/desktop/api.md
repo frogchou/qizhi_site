@@ -1,6 +1,6 @@
 # 桌面开发接口
 
-如果你想开一个新网页，让用户上传资料、提交工单、查看结果，请从 [第三方 API 网关](../api/gateway.md) 开始。在扩展栖知桌面本身、需要访问系统文件选择器或资料筐时，使用本页的桌面接口。
+给栖知桌面增加功能时，可以用本页接口打开文件选择器、读写资料筐、提交和查询工单。开发独立网页请用[第三方 API 网关](../api/gateway.md)。
 
 本文对应桌面端 **0.1.52** 的 React、TypeScript 和 Rust 代码。桌面窗口使用 Tauri 的进程间通信（IPC）向本机程序发命令。只有包含这些 Rust 命令的程序才能执行它们，浏览器里的 `fetch` 无法直接调用 `basket_list`。
 
@@ -24,7 +24,7 @@ pnpm --filter @qizhi/desktop tauri dev
 | 实时工厂 | `features/factory/factory-client.ts` | `factoryApi.get`、`post`、`patch` 和专用上传下载方法 |
 | 智能体装配 | `features/factory/studio-client.ts` | `studioRequest({ operation, ... })` 和批量上传方法 |
 
-## 第一步，查询文件并加入资料筐
+## 查询文件并加入资料筐
 
 把 `loadReports()` 的返回值放进页面状态。渲染列表后只把用户勾选的行交给 `collectReports`。本例对文件和目录分别取编号。
 
@@ -72,9 +72,9 @@ export async function collectReports(queryId: string, rows: WorkspaceEntry[]) {
 
 macOS 还支持 `search_local_files`，传 `{ input: { query, cursor: null } }`，得到 `{ files, nextCursor, coverage }`。下一页使用字符串游标。打开文件用 `act_on_search_result` 和 `{ recordKey, action: "open" }`。0.1.52 在其他系统会返回设备不支持的错误。
 
-## 第二步，把资料交给工厂
+## 上传资料并提交工单
 
-下面这段代码用于栖知桌面的真实工厂模式。调用 `submitReport` 会创建真实工单，应当绑定到用户的单次提交操作，并在请求期间禁用重复点击。
+在栖知桌面中选择[实时工厂](connect.md#连接智能工厂)。调用 `submitReport` 会创建真实工单，应当绑定到用户的单次提交操作，并在请求期间禁用重复点击。
 
 ```ts
 import { factoryApi, getFactorySettings } from "./features/factory/factory-client";
@@ -102,7 +102,7 @@ export async function submitReport(itemId: string) {
       inputIds: [upload.id],
     }
   );
-  if (!order.taskId) throw new Error("请先查需求列表，核实是否已下单");
+  if (!order.taskId) throw new Error("请先到「我的工单」查看是否已提交");
   return order;
 }
 
@@ -121,7 +121,7 @@ export async function saveResult(detail: TaskDetail, artifactId: string) {
 }
 ```
 
-这段调用依次使用三个不同编号。资料筐的 `itemId` 指向本机快照，暂存回执的 `id` 写入工单 `inputIds`，创建结果的 `taskId` 才能查询工单。请保持三者分开。提交超时或未收到工单号时先核对需求列表，避免自动重新下单。
+这段调用依次使用三个不同编号。资料筐的 `itemId` 指向本机快照，暂存回执的 `id` 写入工单 `inputIds`，创建结果的 `taskId` 才能查询工单。请保持三者分开。如果提交超时或没收到工单号，请先检查「我的工单」，避免重复提交。
 
 ### 连接与权限
 
@@ -131,7 +131,7 @@ export async function saveResult(detail: TaskDetail, artifactId: string) {
 
 从 `/v1/session` 读取角色和 `supportsFullyAutonomous`。普通工单可设 `acceptanceMode` 为 `human_review` 或 `platform_auto`。只有服务端明确支持时才提供完全自主选项，同时发送 `acceptanceMode: "platform_auto"` 和 `executionMode: "fully_autonomous"`。用户明确指定资源时再提交 `authorizedCapabilities`、`authorizedDatasetIds`、`authorizedMcpTools`。
 
-### 从状态决定下一步
+### 显示工单状态和可用操作
 
 | 从工单详情读取 | 工作台应如何响应 |
 | --- | --- |

@@ -29,7 +29,23 @@ export const sections = [
   [
     '产品指南',
     [
-      ['monitor', '栖知桌面', 'desktop', ['desktop', 'desktop/guide', 'desktop/connect', 'desktop/api']],
+      [
+        'monitor',
+        '栖知桌面',
+        'desktop',
+        [
+          'desktop',
+          'desktop/guide',
+          'desktop/knowledge',
+          'desktop/summary',
+          'desktop/codex',
+          'desktop/connect',
+          'desktop/transactions',
+          'desktop/schedules',
+          'desktop/assembly',
+          'desktop/api',
+        ],
+      ],
       [
         'server',
         '栖知中台',
@@ -73,9 +89,9 @@ export const sections = [
 const common = [
   ['book-open', '安装与初次使用', 'desktop'],
   ['code-xml', '接入工单 API', 'api/gateway'],
-  ['settings', '配置工厂与装配平台', 'desktop/connect'],
+  ['settings', '提交工单和查看结果', 'desktop/connect'],
   ['puzzle', '从 Skill 装配智能体', 'studio/workflow'],
-  ['files', '发起第一张工单', 'quickstart'],
+  ['files', '用桌面制作智能体', 'desktop/assembly'],
   ['database', '检索企业知识库', 'factory/knowledge'],
   ['layers', '共享事务和项目资料', 'factory/transactions'],
   ['sliders-horizontal', '常见问题', 'faq'],
@@ -86,7 +102,7 @@ export function landing(url) {
       'monitor',
       '栖知桌面',
       'desktop',
-      '找到最近用过的文件，挑出要交给助手的资料，在一个窗口里跟进工作。',
+      '找最近改过的文件、查公司制度、写总结，也能提交工单、查看进度和下载成果。',
     ],
     [
       'server',
@@ -148,11 +164,12 @@ export function layout(page, pages, body, toc, base) {
       .map(([symbol, name, href, children]) => {
         const row = icon(symbol) + name
         if (!children) return link(href, row)
+        const overview = href === 'desktop' ? '安装与使用' : '概览'
         const open = id === href || id.startsWith(href + '/')
         return `<details${open ? ' open' : ''}><summary>${row}${icon('chevron-right')}</summary>
         <div class="subnav">${children
           .filter((child) => pages.has(child))
-          .map((child) => link(child, child === href ? '概览' : escape(pages.get(child).title)))
+          .map((child) => link(child, child === href ? overview : escape(pages.get(child).title)))
           .join('')}</div>
         </details>`
       })

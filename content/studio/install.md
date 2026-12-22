@@ -57,7 +57,7 @@ curl -fsS -H "Authorization: Bearer $STUDIO_API_KEY" \
 - 第二条在在线模式下会读取中台规则。单套中台可返回 `role: "production"` 和 `supportedRoles: ["test","production"]`。角色列表能同时包含试跑、正式两个用途。检查 `catalog` 的 `test`、`production` 和各自的 `unavailableCategories`。
 - 如果要生成候选，核对 `build.image`。若构建镜像在另一台机器，请从管理员处取得对应离线包，使用 `docker image load -i assembly-node.tar` 导入。运行 `docker image inspect --format '{{.Id}}' "$IMAGE_TAG"` 查看管理员提供的镜像标签对应的镜像 ID，核对中台声明。
 
-在桌面「设置」的「智能体装配平台」勾选「使用独立装配平台」，输入装配服务根地址和专用密钥，点「测试装配连接」，再点「保存装配设置」。接下来可以[创建第一个智能体](index.md)。
+在桌面「设置 → 装配平台」勾选「使用独立装配平台」，输入装配服务根地址和专用密钥，点「测试装配连接」，再点「保存装配设置」。接下来可以[创建第一个智能体](index.md)。
 
 ## 其他部署选项
 
