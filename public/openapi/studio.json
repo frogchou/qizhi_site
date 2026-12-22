@@ -1,0 +1,3209 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "栖知智能体装配平台 API",
+    "version": "1.0.0",
+    "description": "对应 qizhi_agentsmaker 1a7d40d。工作台后端使用装配服务专用 Bearer 密钥。请求示例采用本地地址，使用时替换为实际部署的服务根地址。"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3020/v1/assembly",
+      "description": "默认本机路径，跨机使用部署方提供的 HTTPS 地址"
+    }
+  ],
+  "security": [
+    {
+      "StudioBearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "服务"
+    },
+    {
+      "name": "项目"
+    },
+    {
+      "name": "资料"
+    },
+    {
+      "name": "装配"
+    },
+    {
+      "name": "候选"
+    },
+    {
+      "name": "试跑"
+    },
+    {
+      "name": "送审"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "服务"
+        ],
+        "operationId": "getStudioHealth",
+        "summary": "检查装配服务与专用密钥",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/contract": {
+      "get": {
+        "tags": [
+          "服务"
+        ],
+        "operationId": "getStudioContract",
+        "summary": "读取装配规则与目标中台的可用资源",
+        "description": "合并试跑和正式端的资源目录。对比 availability.test、production 和 conflict。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contract"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/agents": {
+      "get": {
+        "tags": [
+          "项目"
+        ],
+        "operationId": "listStudioProjects",
+        "summary": "列出未归档项目",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectList"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "项目"
+        ],
+        "operationId": "createStudioProject",
+        "summary": "建立装配项目",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProject"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{id}": {
+      "get": {
+        "tags": [
+          "项目"
+        ],
+        "operationId": "getStudioProject",
+        "summary": "查看当前版本消息、草稿、修订号和历史候选",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "项目"
+        ],
+        "operationId": "editStudioProject",
+        "summary": "编辑项目信息或固定资源",
+        "description": "携带最新 revision。每类资源不传保留原决定，数组固定，null 交回助手建议。原生模式空 datasetIds 使用工单授权范围。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectEdits"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "项目"
+        ],
+        "operationId": "archiveStudioProject",
+        "summary": "归档本地开发项目",
+        "description": "保留回执和正式中台版本，项目标识不会释放。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "archived": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "archived"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/agents/{id}/workspace": {
+      "get": {
+        "tags": [
+          "资料"
+        ],
+        "operationId": "getStudioWorkspace",
+        "summary": "读取项目资料、基线源码与跳过项",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "basePackageDigest",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "资料"
+        ],
+        "operationId": "editStudioWorkspace",
+        "summary": "按相对路径合并 UTF-8 资料",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceEdit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{id}/workspace-zip": {
+      "post": {
+        "tags": [
+          "资料"
+        ],
+        "operationId": "uploadStudioZip",
+        "summary": "以原始 ZIP 上传 Skill 或参考资料",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/zip": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{id}/workspace-upload": {
+      "post": {
+        "tags": [
+          "资料"
+        ],
+        "operationId": "uploadStudioChunk",
+        "summary": "分块上传一批资料",
+        "description": "每份文件依次拼接 UTF-8 JSON 单行头（仅含 path、kind、size，kind 为 text 或 zip，size 为字节数）、LF 和内容字节。批次使用同一 UUID、revision。offset 从 0 连续传递，中间块返回 offset，末块 final=1 整批提交并返回工作区。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "upload",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "final",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "offset": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "offset"
+                      ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/Workspace"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{id}/messages": {
+      "post": {
+        "tags": [
+          "装配"
+        ],
+        "operationId": "sendStudioMessage",
+        "summary": "异步处理一条装配对话",
+        "description": "按项目和 requestId 去重。超时用原请求体重试，同号改内容会冲突。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationStart"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{id}/draft": {
+      "patch": {
+        "tags": [
+          "装配"
+        ],
+        "operationId": "replaceStudioDraftFields",
+        "summary": "修改已就绪草稿的五项内容",
+        "description": "仅 draft.canGenerate 为真且无进行中作业时可编辑。必须同时传最新修订号和全部五项。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftEdit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{id}/generate": {
+      "post": {
+        "tags": [
+          "装配"
+        ],
+        "operationId": "generateStudioCandidate",
+        "summary": "确认草稿并开始生成",
+        "description": "新客户端只传 revision 和 requestId。旧客户端可以提供 instruction 进行单轮生成。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationStart"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operations/{operationId}": {
+      "get": {
+        "tags": [
+          "装配"
+        ],
+        "operationId": "getStudioOperation",
+        "summary": "查询异步作业和生成阶段记录",
+        "description": "queued、running 继续查询，completed、failed 结束。对话完成后刷新项目读取草稿。生成完成后核对 packageDigest。",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/agents/{id}/candidates": {
+      "post": {
+        "tags": [
+          "候选"
+        ],
+        "operationId": "importStudioCandidate",
+        "summary": "导入已封存候选",
+        "description": "原 ZIP 最多 145 MiB，JSON 请求体最多 200 MiB。使用 seal.json 中的 packageDigest。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Imported"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SealedPackage"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{id}/candidates/{digest}/archive": {
+      "get": {
+        "tags": [
+          "候选"
+        ],
+        "operationId": "downloadStudioArchive",
+        "summary": "下载校验过的候选 ZIP",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/agents/{id}/candidates/{digest}/files": {
+      "get": {
+        "tags": [
+          "候选"
+        ],
+        "operationId": "listStudioFiles",
+        "summary": "查看候选文件目录",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageFiles"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/agents/{id}/candidates/{digest}/files/{index}": {
+      "get": {
+        "tags": [
+          "候选"
+        ],
+        "operationId": "getStudioFile",
+        "summary": "读取文件元数据和第一页文本",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/agents/{id}/candidates/{digest}/files/{index}/pages/{page}": {
+      "get": {
+        "tags": [
+          "候选"
+        ],
+        "operationId": "getStudioFilePage",
+        "summary": "从第 0 页开始读取候选文件",
+        "description": "页大小 32768 个 Unicode 字符，二进制文件 content 为 null。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            }
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/uploads": {
+      "post": {
+        "tags": [
+          "试跑"
+        ],
+        "operationId": "uploadStudioTrialInput",
+        "summary": "上传一个非空的试跑附件",
+        "description": "提取 upload.id 并传给试跑的 inputIds。附件受中台限制并设有到期时间。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{id}/trials": {
+      "post": {
+        "tags": [
+          "试跑"
+        ],
+        "operationId": "startStudioTrial",
+        "summary": "指定封包和样例创建试跑工单",
+        "description": "同一 requestId 和同一内容返回原试跑。test_transaction 使用专属测试事务。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialStart"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTrial"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trials/{trialId}": {
+      "get": {
+        "tags": [
+          "试跑"
+        ],
+        "operationId": "getStudioTrial",
+        "summary": "查询试跑、业务验收结果和回执",
+        "parameters": [
+          {
+            "name": "trialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 164,
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trial"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/trials/{trialId}/task": {
+      "get": {
+        "tags": [
+          "试跑"
+        ],
+        "operationId": "getStudioTrialTask",
+        "summary": "查看试跑工单的进度、问题与交付物",
+        "parameters": [
+          {
+            "name": "trialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 164,
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/trials/{trialId}/interactions/{interactionId}/respond": {
+      "post": {
+        "tags": [
+          "试跑"
+        ],
+        "operationId": "respondStudioTrial",
+        "summary": "按当前问题的 responseSchema 提交答复",
+        "description": "正文 requestId 与 Idempotency-Key 请求头至少提供一项。使用两端均接受的字母、数字、点、下划线或连字符，随后刷新工单。",
+        "parameters": [
+          {
+            "name": "trialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 164,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "interactionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 164,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 160,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9._-]+$"
+            },
+            "description": "正文不含 requestId 时必填。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "interactionId": { "type": "string" },
+                    "state": { "const": "resuming" }
+                  },
+                  "required": ["interactionId", "state"]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reply"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trials/{trialId}/artifacts/{artifactId}": {
+      "get": {
+        "tags": [
+          "试跑"
+        ],
+        "operationId": "getStudioArtifact",
+        "summary": "下载试跑交付文件",
+        "parameters": [
+          {
+            "name": "trialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 164,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "artifactId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 164,
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/trials/{trialId}/stop": {
+      "post": {
+        "tags": [
+          "试跑"
+        ],
+        "operationId": "stopStudioTrial",
+        "summary": "请求停止试跑工单",
+        "parameters": [
+          {
+            "name": "trialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 164,
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": { "enum": ["cancelled", "failed"] }
+                  },
+                  "required": ["state"]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trials/{trialId}/accept": {
+      "post": {
+        "tags": [
+          "试跑"
+        ],
+        "operationId": "acceptStudioTrial",
+        "summary": "认可当前试跑的实际交付结果",
+        "description": "人工核对工单后带上 run.reviewId 与反馈。读取 readyForPromotion 及 receipt 判断回执可用性。",
+        "parameters": [
+          {
+            "name": "trialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 164,
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trial"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Accept"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{id}/releases": {
+      "post": {
+        "tags": [
+          "送审"
+        ],
+        "operationId": "submitStudioRelease",
+        "summary": "人工提审或凭已认可试跑回执提审",
+        "description": "初次受理进入 pending_review。同一版本相同摘要可返回 reused=true。版本已占用时应升级。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Release"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{id}/releases/{version}": {
+      "get": {
+        "tags": [
+          "送审"
+        ],
+        "operationId": "getStudioRelease",
+        "summary": "刷新已送审版本的工厂登记状态",
+        "description": "核对 agentId、version 和 packageDigest，等待 status 为 ready。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "minLength": 5,
+              "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Release"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "StudioBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "STUDIO_API_KEY。仅在受信任客户端或工作台后端使用。"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "ok"
+          },
+          "service": {
+            "const": "qizhi-assembly-platform"
+          },
+          "apiVersion": {
+            "const": 1
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "apiVersion"
+        ]
+      },
+      "Contract": {
+        "type": "object",
+        "properties": {
+          "apiVersion": {
+            "const": 1
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "test",
+              "production"
+            ]
+          },
+          "supportedRoles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "test",
+                "production"
+              ]
+            }
+          },
+          "options": {
+            "type": "object",
+            "properties": {
+              "skills": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CatalogEntry"
+                }
+              },
+              "mcpTools": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CatalogEntry"
+                }
+              },
+              "datasets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CatalogEntry"
+                }
+              },
+              "capabilities": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CatalogEntry"
+                }
+              },
+              "resourceCatalogStatus": {
+                "type": "object",
+                "properties": {
+                  "test": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "available",
+                          "partial",
+                          "unavailable",
+                          "unconfigured"
+                        ]
+                      },
+                      "unavailableCategories": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "unavailableCategories"
+                    ]
+                  },
+                  "production": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "available",
+                          "partial",
+                          "unavailable",
+                          "unconfigured"
+                        ]
+                      },
+                      "unavailableCategories": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "unavailableCategories"
+                    ]
+                  }
+                },
+                "required": [
+                  "test",
+                  "production"
+                ]
+              }
+            },
+            "required": [
+              "skills",
+              "mcpTools",
+              "datasets",
+              "capabilities",
+              "resourceCatalogStatus"
+            ]
+          },
+          "agentRules": {
+            "type": "object",
+            "properties": {
+              "build": {
+                "anyOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "manifestSchema": {
+                "type": "object"
+              },
+              "configSchema": {
+                "type": "object"
+              },
+              "sdkDeclaration": {
+                "type": "string"
+              },
+              "archive": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "build"
+            ]
+          },
+          "transactions": {
+            "type": "object"
+          },
+          "releases": {
+            "type": "object"
+          },
+          "workspaces": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "role",
+          "options"
+        ]
+      },
+      "CatalogEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "availability": {
+            "type": "object",
+            "properties": {
+              "test": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "production": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "conflict": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "test",
+              "production"
+            ]
+          },
+          "agentId": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1,
+            "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "inputSchema": {
+            "type": "object"
+          },
+          "resultSchema": {
+            "type": "object"
+          },
+          "outputSchema": {
+            "type": "object"
+          },
+          "resultContract": {
+            "type": "object"
+          },
+          "effect": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "availability"
+        ]
+      },
+      "ProjectSummary": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1,
+            "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 5,
+            "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 16000
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "config": {
+            "type": "object"
+          },
+          "resourceOverrides": {
+            "type": "object"
+          },
+          "latestOperationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latestOperation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "message",
+                      "generate"
+                    ]
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "completed",
+                      "failed"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 32,
+                        "minLength": 5,
+                        "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "kind",
+                  "state",
+                  "message"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandidateSummary"
+            }
+          }
+        },
+        "required": [
+          "agentId",
+          "version",
+          "displayName",
+          "description",
+          "revision",
+          "config",
+          "resourceOverrides",
+          "latestOperationId",
+          "latestOperation",
+          "versions"
+        ]
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1,
+            "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 5,
+            "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 16000
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "config": {
+            "type": "object"
+          },
+          "resourceOverrides": {
+            "type": "object"
+          },
+          "latestOperationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latestOperation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "message",
+                      "generate"
+                    ]
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "completed",
+                      "failed"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 32,
+                        "minLength": 5,
+                        "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "kind",
+                  "state",
+                  "message"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandidateSummary"
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            }
+          },
+          "draft": {
+            "$ref": "#/components/schemas/Draft"
+          },
+          "materialPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "agentId",
+          "version",
+          "displayName",
+          "description",
+          "revision",
+          "config",
+          "resourceOverrides",
+          "latestOperationId",
+          "latestOperation",
+          "versions",
+          "messages",
+          "draft",
+          "materialPaths"
+        ]
+      },
+      "ProjectList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectSummary"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CandidateSummary": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 5,
+            "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+          },
+          "packageDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "pushed"
+            ]
+          },
+          "releaseStatus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trialId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "packageDigest",
+          "state",
+          "releaseStatus",
+          "trialId"
+        ]
+      },
+      "CreateProject": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1,
+            "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 5,
+            "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 16000
+          }
+        },
+        "required": [
+          "displayName"
+        ],
+        "example": {
+          "displayName": "每周报价核对员",
+          "agentId": "quote-review",
+          "version": "1.0.0"
+        }
+      },
+      "ProjectEdits": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 16000
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 5,
+            "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+          },
+          "skills": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 240,
+                  "minLength": 1
+                },
+                "maxItems": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mcpTools": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 240,
+                  "minLength": 1
+                },
+                "maxItems": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capabilities": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 240,
+                  "minLength": 1
+                },
+                "maxItems": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "datasetIds": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 240,
+                  "minLength": 1
+                },
+                "maxItems": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "useRuntimeNative": {
+            "type": "boolean"
+          }
+        },
+        "required": []
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 5,
+            "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "partial",
+              "clarification",
+              "draft",
+              "stale"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "role",
+          "content",
+          "version",
+          "operationId",
+          "createdAt"
+        ]
+      },
+      "Draft": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "empty",
+              "ready",
+              "stale",
+              "clarification",
+              "partial"
+            ]
+          },
+          "canGenerate": {
+            "type": "boolean"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pendingRequirement": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "basePackageDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capabilityContracts": {
+            "type": "object"
+          },
+          "resourceReferences": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "state",
+          "canGenerate",
+          "config"
+        ]
+      },
+      "DraftEdit": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 16000,
+            "minLength": 1
+          },
+          "workflow": {
+            "type": "string",
+            "maxLength": 40000,
+            "minLength": 1
+          },
+          "capability": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^(?!platform[.])[a-z][a-z0-9_]*(?:[.][a-z][a-z0-9_]*)+$"
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1600,
+              "minLength": 1
+            },
+            "maxItems": 128,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "revision",
+          "displayName",
+          "description",
+          "workflow",
+          "capability",
+          "criteria"
+        ],
+        "additionalProperties": false
+      },
+      "Material": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "content": {
+            "type": "string"
+          },
+          "sensitive": {
+            "type": "boolean"
+          },
+          "binary": {
+            "type": "boolean"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "content",
+          "bytes",
+          "sha256"
+        ]
+      },
+      "Workspace": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1,
+            "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "basePackageDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Material"
+            }
+          },
+          "sourceFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Material"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "agentId",
+          "revision",
+          "basePackageDigest",
+          "files",
+          "sourceFiles",
+          "skipped"
+        ]
+      },
+      "WorkspaceEdit": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "revision",
+          "files"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "revision": 1,
+          "files": [
+            {
+              "path": "规则.md",
+              "content": "按币种分别汇总。"
+            }
+          ]
+        }
+      },
+      "MessageRequest": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "requestId": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9._:-]+$"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 16000,
+            "minLength": 1
+          },
+          "basePackageDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "requestId"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "message": "核对报价，每个币种分别汇总。",
+          "revision": 1,
+          "requestId": "chat-quote-1"
+        }
+      },
+      "GenerateRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "requestId": {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9._:-]+$"
+              }
+            },
+            "required": [
+              "revision",
+              "requestId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "requestId": {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9._:-]+$"
+              },
+              "instruction": {
+                "type": "string",
+                "maxLength": 16000,
+                "minLength": 1
+              },
+              "basePackageDigest": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "instruction"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "example": {
+          "revision": 2,
+          "requestId": "generate-quote-1"
+        }
+      },
+      "OperationStart": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "operationId",
+          "state"
+        ]
+      },
+      "Operation": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "generate"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "packageDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "queued",
+                    "running",
+                    "completed",
+                    "failed"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "state",
+                "message",
+                "createdAt"
+              ]
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "operationId",
+          "kind",
+          "state",
+          "message",
+          "packageDigest"
+        ]
+      },
+      "SealedPackage": {
+        "type": "object",
+        "properties": {
+          "packageDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "archiveBase64": {
+            "type": "string",
+            "minLength": 1,
+            "contentEncoding": "base64",
+            "contentMediaType": "application/zip"
+          }
+        },
+        "required": [
+          "packageDigest",
+          "archiveBase64"
+        ]
+      },
+      "Imported": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1,
+            "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 5,
+            "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+          },
+          "packageDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "state": {
+            "const": "candidate"
+          }
+        },
+        "required": [
+          "agentId",
+          "version",
+          "packageDigest",
+          "state"
+        ]
+      },
+      "PackageFiles": {
+        "type": "object",
+        "properties": {
+          "packageDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "text": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "path",
+                "bytes",
+                "sha256",
+                "index",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "packageDigest",
+          "files"
+        ]
+      },
+      "FilePage": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "text": {
+            "type": "boolean"
+          },
+          "packageDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pages": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32768
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "bytes",
+          "sha256",
+          "index",
+          "text",
+          "packageDigest",
+          "page",
+          "pages",
+          "content"
+        ]
+      },
+      "UploadResult": {
+        "type": "object",
+        "properties": {
+          "upload": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "mediaType": {
+                "type": "string"
+              },
+              "sizeBytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "id",
+              "expiresAt"
+            ]
+          }
+        },
+        "required": [
+          "upload"
+        ]
+      },
+      "StartTrial": {
+        "type": "object",
+        "properties": {
+          "packageDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "requestId": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 16000,
+            "minLength": 1
+          },
+          "trialMode": {
+            "type": "string",
+            "enum": [
+              "standalone",
+              "test_transaction"
+            ],
+            "default": "standalone"
+          },
+          "inputIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "maxItems": 128
+          },
+          "input": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "brief"
+                  ]
+                },
+                {
+                  "required": [
+                    "referenceMaterials"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "packageDigest",
+          "requestId",
+          "goal"
+        ]
+      },
+      "TrialStart": {
+        "type": "object",
+        "properties": {
+          "trialId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "trialMode": {
+            "type": "string",
+            "enum": [
+              "standalone",
+              "test_transaction"
+            ]
+          },
+          "transactionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "trialId",
+          "taskId",
+          "state"
+        ]
+      },
+      "Trial": {
+        "type": "object",
+        "properties": {
+          "trialId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "run": {
+            "type": "object",
+            "properties": {
+              "packageDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "reviewId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "businessReview": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "packageDigest"
+            ]
+          },
+          "receipt": {
+            "type": "object"
+          },
+          "readyForPromotion": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "trialId",
+          "taskId",
+          "state",
+          "run",
+          "readyForPromotion"
+        ]
+      },
+      "Task": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "interactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "responseSchema": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "delivery": {
+            "type": "object"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "task",
+          "interactions",
+          "artifacts"
+        ]
+      },
+      "Reply": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object"
+          },
+          "requestId": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9._-]+$"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "inputIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "response"
+        ]
+      },
+      "Accept": {
+        "type": "object",
+        "properties": {
+          "reviewId": {
+            "type": "string"
+          },
+          "feedback": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "ReleaseRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "submissionMode": {
+                "const": "manual_review"
+              },
+              "packageDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "trialId": {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              }
+            },
+            "required": [
+              "submissionMode",
+              "packageDigest"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "trialId": {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              }
+            },
+            "required": [
+              "trialId"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Release": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1,
+            "pattern": "^(?!mg-)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 5,
+            "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.](?:0|[1-9][0-9]{0,8})){2}$"
+          },
+          "packageDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "agentId",
+          "version",
+          "packageDigest",
+          "status"
+        ]
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "请求失败。处理 400/401/403/404/409/413/415/422/500/502/503/507 等状态并显示 message。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

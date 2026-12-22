@@ -1,0 +1,226 @@
+import { readFileSync } from 'node:fs'
+
+const icons = new Map()
+export function icon(name) {
+  if (!icons.has(name)) {
+    const svg = readFileSync(`node_modules/lucide-static/icons/${name}.svg`, 'utf8')
+    icons.set(name, svg.slice(svg.indexOf('<svg')).replace('<svg', '<svg aria-hidden="true"'))
+  }
+  return icons.get(name)
+}
+
+export const escape = (value) =>
+  String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+
+export const sections = [
+  [
+    '',
+    [
+      ['book-open', '文档首页', ''],
+      ['layers', '栖知的设计理念', 'philosophy'],
+      ['zap', '快速开始', 'quickstart'],
+    ],
+  ],
+  [
+    '产品指南',
+    [
+      ['monitor', '栖知桌面', 'desktop', ['desktop', 'desktop/guide', 'desktop/connect', 'desktop/api']],
+      [
+        'server',
+        '栖知中台',
+        'factory',
+        [
+          'factory',
+          'factory/install',
+          'factory/api',
+          'factory/transactions',
+          'factory/knowledge',
+          'factory/schedules',
+        ],
+      ],
+      ['box', '智能体装配平台', 'studio', ['studio', 'studio/install', 'studio/workflow', 'studio/api']],
+    ],
+  ],
+  [
+    '开发与集成',
+    [
+      ['code-xml', 'Agent 开发指南', 'developer'],
+      [
+        'share-2',
+        'API 参考',
+        'api',
+        [
+          'api',
+          'api/gateway',
+          'api/explorer',
+          'factory/api',
+          'factory/knowledge',
+          'factory/transactions',
+          'studio/api',
+          'desktop/api',
+        ],
+      ],
+      ['panels-top-left', '工作台示例', 'developer/workbench'],
+      ['rocket', '部署与发布', 'publish'],
+    ],
+  ],
+]
+const common = [
+  ['book-open', '安装与初次使用', 'desktop'],
+  ['code-xml', '接入工单 API', 'api/gateway'],
+  ['settings', '配置工厂与装配平台', 'desktop/connect'],
+  ['puzzle', '从 Skill 装配智能体', 'studio/workflow'],
+  ['files', '发起第一张工单', 'quickstart'],
+  ['database', '检索企业知识库', 'factory/knowledge'],
+  ['layers', '共享事务和项目资料', 'factory/transactions'],
+  ['sliders-horizontal', '常见问题', 'faq'],
+]
+export function landing(url) {
+  const modules = [
+    [
+      'monitor',
+      '栖知桌面',
+      'desktop',
+      '找到最近用过的文件，挑出要交给助手的资料，在一个窗口里跟进工作。',
+    ],
+    [
+      'server',
+      '栖知中台',
+      'factory',
+      '把需求变成工单，调用团队已有的知识和智能体，跟踪进度、验收成果。',
+    ],
+    ['box', '智能体装配平台', 'studio', '把团队的做法、样例和检查标准做成智能体，让同事下次也能用。'],
+  ]
+  return `<main id="main" class="landing">
+    <section class="hero"><div>
+      <h1>搭建自己的工作台</h1>
+      <p>告诉 Agent 你想怎样工作，用栖知的知识、工单和智能体，搭出适合自己的工具。</p>
+      <div class="actions">
+        <a href="${url('quickstart')}" class="primary">快速开始 ${icon('arrow-right')}</a>
+        <a href="${url('developer')}">${icon('code-xml')} 开发者指南</a>
+      </div></div>
+      <img src="./workbench.png" width="1680" height="936" alt="知识、流程和代码模块组合成工作台的分解图" fetchpriority="high">
+    </section>
+    <section><h2>认识栖知的三个模块</h2>
+      <div class="cards">${modules
+        .map(
+          ([symbol, name, href, description]) => `
+        <a class="card ${href}" href="${url(href)}">
+          <h3><span>${icon(symbol)}</span>${name}</h3>${icon('arrow-up-right')}
+          <p>${description}</p>
+        </a>`,
+        )
+        .join('')}</div>
+    </section>
+    <section class="common"><h2>常用指南</h2>
+      <div>${common.map(([symbol, name, href]) => `<a href="${url(href)}">${icon(symbol)}${name}${icon('chevron-right')}</a>`).join('')}</div>
+    </section>
+  </main>`
+}
+
+export function layout(page, pages, body, toc, base) {
+  const { id, title, summary, file } = page
+  const url = (path) => base + (path ? path + '/' : '')
+  const link = (path, label) =>
+    `<a href="${url(path)}"${id === path ? ' aria-current="page"' : ''}>${label}</a>`
+  const active =
+    id.startsWith('api') || id.endsWith('/api')
+      ? 'api'
+      : id.startsWith('developer') || ['versions', 'publish'].includes(id)
+        ? 'developer'
+        : ''
+  const tabs = [
+    ['', '使用指南'],
+    ['developer', '开发者文档'],
+    ['api', 'API 参考'],
+  ]
+    .map(([path, label]) => `<a href="${url(path)}" class="${active === path ? 'on' : ''}">${label}</a>`)
+    .join('')
+  const sidebar = sections
+    .map(
+      ([label, items]) => `<div class="group">${label ? `<h2>${label}</h2>` : ''}
+    ${items
+      .map(([symbol, name, href, children]) => {
+        const row = icon(symbol) + name
+        if (!children) return link(href, row)
+        const open = id === href || id.startsWith(href + '/')
+        return `<details${open ? ' open' : ''}><summary>${row}${icon('chevron-right')}</summary>
+        <div class="subnav">${children
+          .filter((child) => pages.has(child))
+          .map((child) => link(child, child === href ? '概览' : escape(pages.get(child).title)))
+          .join('')}</div>
+        </details>`
+      })
+      .join('')}</div>`,
+    )
+    .join('')
+  const navOrder = [
+    ...new Set(
+      sections
+        .flatMap(([, items]) => items.flatMap(([, , path, children]) => children || [path]))
+        .concat([...pages.keys()]),
+    ),
+  ].filter((key) => pages.has(key))
+  const position = navOrder.indexOf(id)
+  const previous = pages.get(navOrder[position - 1]),
+    next = pages.get(navOrder[position + 1])
+  const label = page.group
+  const main = id
+    ? `<main id="main" class="reading">
+    <div class="doc">
+      <div class="toolbar"><span>${escape(label)}</span>
+        <div><button id="copy-page" data-file="${base}content/${file}">${icon('copy')}<span>复制本页</span></button>
+        <a href="${base}content/${file}" title="查看 Markdown 原文" aria-label="查看 Markdown 原文">${icon('file-code')}</a></div></div>
+      <article>${body}</article>
+      <nav class="pager" aria-label="前后篇">${previous ? link(previous.id, icon('arrow-left') + escape(previous.title)) : ''}${next ? link(next.id, escape(next.title) + icon('arrow-right')) : ''}</nav>
+    </div>
+    <aside class="toc" aria-label="本页目录">${toc.length ? `<h2>${icon('align-left')}本页目录</h2>${toc.map(({ slug, text }) => `<a href="#${encodeURIComponent(slug)}">${escape(text)}</a>`).join('')}` : ''}
+      <div class="more">${link('versions', '版本与源码依据')}<a href="${base}llms.txt">Agent 文档索引 ${icon('arrow-up-right')}</a></div>
+    </aside>
+  </main>`
+    : landing(url)
+  return `<!doctype html>
+<html lang="zh-CN"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escape(title)} · 栖知文档</title><meta name="description" content="${escape(summary)}">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="${base}mark.svg"><link rel="stylesheet" href="${base}site.css">
+  <link rel="alternate" type="text/markdown" href="${base}content/${file}">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('qizhi-theme')||'light'}catch{}</script>
+  <script defer src="${base}site.js"></script></head>
+<body data-base="${base}"><a class="skip" href="#main">跳到正文</a>
+  <header><button id="menu" aria-controls="side" aria-expanded="false" aria-label="文档菜单">${icon('menu')}</button>
+    <a href="${url('')}" class="brand"><img width="43" height="28" alt="" src="${base}mark.svg">栖知文档</a>
+    <nav aria-label="主导航">${tabs}</nav>
+    <div class="tools">
+      <button id="search" aria-label="搜索文档">${icon('search')}<span>搜索文档</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+      <div class="sources"><button aria-label="GitHub 源码" aria-expanded="false" id="github">${icon('github')}</button>
+        <div id="repos" hidden>${[
+          ['qizhi', '栖知桌面'],
+          ['qizhi_mg', '栖知中台'],
+          ['qizhi_agentsmaker', '智能体装配平台'],
+        ]
+          .map(
+            ([repo, name]) =>
+              `<a href="https://github.com/frogchou/${repo}" target="_blank" rel="noopener">${name}${icon('arrow-up-right')}</a>`,
+          )
+          .join('')}</div>
+      </div><button id="theme" aria-label="切换深浅主题">${icon('sun')}${icon('moon')}</button>
+    </div>
+  </header>
+  <div id="shade" hidden></div>
+  <aside class="sidebar" id="side"><nav aria-label="文档导航">${sidebar}</nav></aside>
+  <div class="surface">${main}
+    <footer>${link('glossary', '常用词解释')}${link('versions', '版本与源码依据')}<a href="${base}llms.txt">llms.txt</a>${link('faq', '常见问题')}</footer>
+  </div>
+  <dialog id="palette" aria-label="搜索文档">
+    <div class="search-row">${icon('search')}<input type="search" id="query" placeholder="搜索主题、接口路径或错误码" autocomplete="off" aria-label="搜索主题、接口路径或错误码"><button id="close-search" aria-label="关闭搜索">${icon('x')}</button></div>
+    <div id="results" aria-live="polite"></div>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</body></html>`
+}

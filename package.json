@@ -1,0 +1,21 @@
+{
+  "name": "qizhi-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "栖知文档与 Agent 接口参考",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs --watch",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test": "node scripts/build.mjs && node --test scripts/tests/*.test.mjs"
+  },
+  "dependencies": {
+    "highlight.js": "11.13.0",
+    "lucide-static": "0.468.0",
+    "markdown-it": "15.2.0"
+  }
+}
