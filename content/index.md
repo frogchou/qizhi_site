@@ -3,6 +3,7 @@
 告诉 Agent 你想怎样工作，用栖知的知识、工单和智能体，搭出适合自己的工具。
 
 - [栖知的设计理念](philosophy.md)
+- [架构与工作原理](architecture.md)
 - [快速开始](quickstart.md)
 - [用一场周会弄懂栖知](glossary.md)
 - [栖知桌面](desktop/index.md)

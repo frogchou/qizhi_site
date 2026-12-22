@@ -118,8 +118,9 @@ for (const page of pages.values()) {
     }
     if (token.type === 'inline' || token.type === 'fence') section.content.push(token.content)
     for (const child of token.children || []) {
-      if (child.type !== 'link_open') continue
-      const href = child.attrGet('href')
+      if (child.type !== 'link_open' && child.type !== 'image') continue
+      const attribute = child.type === 'image' ? 'src' : 'href'
+      const href = child.attrGet(attribute)
       if (/^(https?:|mailto:|#)/.test(href)) continue
       const [target, anchor] = href.split('#')
       const ref = path.posix.normalize(path.posix.join('content', path.posix.dirname(file), target))
@@ -128,7 +129,7 @@ for (const page of pages.values()) {
         const doc = idFor(ref.slice('content/'.length))
         output = doc ? doc + '/' : ''
       }
-      child.attrSet('href', base + output + (anchor ? '#' + anchor : ''))
+      child.attrSet(attribute, base + output + (anchor ? '#' + anchor : ''))
     }
   }
   flush()

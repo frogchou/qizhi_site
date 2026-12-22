@@ -622,6 +622,16 @@ article blockquote {
   padding: 4px 20px;
   border-radius: 0 7px 7px 0;
 }
+article img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 20px auto 0;
+  border-radius: 9px;
+}
+article a > img {
+  cursor: zoom-in;
+}
 article .table-scroll {
   overflow: auto;
   border-radius: 8px;

@@ -22,6 +22,7 @@ export const sections = [
     [
       ['book-open', '文档首页', ''],
       ['layers', '栖知的设计理念', 'philosophy'],
+      ['workflow', '架构与工作原理', 'architecture'],
       ['zap', '快速开始', 'quickstart'],
     ],
   ],
