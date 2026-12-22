@@ -211,6 +211,7 @@ export function layout(page, pages, body, toc, base) {
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('qizhi-theme')||'light'}catch{}</script>
   <script defer src="${base}site.js"></script></head>
 <body data-base="${base}"><a class="skip" href="#main">跳到正文</a>
+  ${id === 'developer/workbench' ? `<div id="ops" data-mode="demo" data-guide="true"></div><script defer src="${base}examples/ops-ui.js"></script>` : ''}
   <header><button id="menu" aria-controls="side" aria-expanded="false" aria-label="文档菜单">${icon('menu')}</button>
     <a href="${url('')}" class="brand"><img width="43" height="28" alt="" src="${base}mark.svg">栖知文档</a>
     <nav aria-label="主导航">${tabs}</nav>

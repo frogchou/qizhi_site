@@ -96,6 +96,23 @@ svg {
 .skip:focus {
   top: 0;
 }
+#ops {
+  display: block;
+  min-height: 100vh;
+  background: #060e1b;
+  color: white;
+}
+@media (min-width: 981px) {
+  #ops ~ .sidebar {
+    position: sticky;
+    float: left;
+    bottom: auto;
+    height: calc(100dvh - var(--bar));
+  }
+}
+@media print {
+  #ops { display: none; }
+}
 header {
   display: flex;
   align-items: center;

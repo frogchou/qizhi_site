@@ -64,7 +64,14 @@ function inspect(data, s, auto, at) {
       ? '积压 36 笔，最久已等 ' + waiting + ' 分钟'
       : '仍有 4 笔未同步，商品编码不匹配'
     : descriptions[s.id] || (s.id === 'stock' ? '积压已清零，库存与订单一致' : '演示巡检正常')
-  const result = { service: s.id, status: count ? 'alert' : 'ok', observedAt, summary, action }
+  const result = {
+    service: s.id,
+    status: count ? 'alert' : s.status || 'ok',
+    observedAt,
+    summary: s.id !== 'stock' && s.summary ? s.summary : summary,
+    action,
+  }
+  if (s.id === 'stock' && !count) data.stockRecoveredAt ??= observedAt
   data.orders.unshift({
     id: 'JC-' + ++data.seq,
     time: observedAt,
@@ -73,7 +80,7 @@ function inspect(data, s, auto, at) {
     state: 'accepted',
     result,
     shared: false,
-    detail: summary + (action === '无' ? '' : '\n' + action),
+    detail: result.summary + (action === '无' ? '' : '\n' + action),
   })
 }
 
@@ -107,6 +114,7 @@ export function demoStep(previous, op, params, services) {
     data.now += 300000
     for (const job of data.orders.filter((o) => o.shared && o.state === 'executing')) {
       job.state = 'awaiting_review'
+      job.updatedAt = new Date(data.now).toISOString()
       if (job.service === 'stock') {
         data.backlog = 0
         job.detail += '\n模拟交接完成，运营同事已核对商品编码，值班人已完成补单。请核对下一次巡检。'
@@ -135,6 +143,7 @@ export function demoStep(previous, op, params, services) {
       throw Error('请在巡检确认服务恢复后再验收。')
     }
     job.state = 'accepted'
+    job.updatedAt = new Date(data.now).toISOString()
   } else throw Error('未知操作')
   data.orders.sort((a, b) => Date.parse(b.time) - Date.parse(a.time))
   return data

@@ -133,6 +133,7 @@ export function createLive(env, request = fetch) {
         title: row.goal.split('\n')[0].slice(0, 80),
         state: row.state,
         time: iso(row.createdAt),
+        updatedAt: iso(row.updatedAt || row.createdAt),
         shared: true,
         detail: row.goal,
         result: null,

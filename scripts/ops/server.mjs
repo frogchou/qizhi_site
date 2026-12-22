@@ -3,7 +3,9 @@ import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
 
 export function makeServer(env = process.env, request = fetch) {
-  const configured = ['QIZHI_BASE', 'QIZHI_TOKEN', 'QIZHI_TRANSACTION_ID'].some((k) => env[k] !== undefined)
+  const configured = ['QIZHI_BASE', 'QIZHI_TOKEN', 'QIZHI_TRANSACTION_ID', 'QIZHI_MONITOR_FILE'].some(
+    (k) => env[k] !== undefined,
+  )
   const live = configured ? createLive(env, request) : null
   const page = live ? html.replace('data-mode="demo"', 'data-mode="live"') : html
   return createServer(async (req, res) => {
@@ -35,8 +37,10 @@ export function makeServer(env = process.env, request = fetch) {
       if (!input || typeof input !== 'object' || Array.isArray(input))
         return send(400, { error: '请求格式有误。' })
       const result = await live[op](input)
-      if (op === 'read')
+      if (op === 'read') {
+        result.monitor = await readMonitor(env.QIZHI_MONITOR_FILE)
         result.scope = [new URL(env.QIZHI_BASE).origin, env.QIZHI_TRANSACTION_ID, result.owner].join('/')
+      }
       send(200, result)
     } catch (error) {
       if (error instanceof SyntaxError) return send(400, { error: '请输入有效的 JSON。' })

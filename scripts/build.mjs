@@ -137,10 +137,6 @@ for (const page of pages.values()) {
   }
   flush()
   let body = md.renderer.render(tokens, md.options, { id })
-  if (id === 'developer/workbench') {
-    const board = `<div id="ops" data-mode="demo"></div><script defer src="${base}examples/ops-ui.js"></script>`
-    body = body.replace('<h2 ', board + '<h2 ')
-  }
   if (id === 'api/explorer') {
     body += explorer(routes)
     for (const op of routes)
