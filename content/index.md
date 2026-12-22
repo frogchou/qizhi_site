@@ -12,3 +12,4 @@
 - [Agent 开发指南](developer/index.md)
 - [API 参考](api/index.md)
 - [运维值班看板](developer/workbench.md)
+- [部署与发布](publish.md)

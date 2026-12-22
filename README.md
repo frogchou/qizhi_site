@@ -9,9 +9,11 @@ npm ci
 npm run dev
 ```
 
-在 http://127.0.0.1:4173/ 预览。开发模式监听 content、public、scripts 的修改，保存后刷新。运行 `npm test` 构建并执行断链、协议和示例检查。正式发布设置 `SITE_URL` 为含子路径的站点 URL，输出到 dist。仓库内含 [GitHub Pages 工作流](.github/workflows/pages.yml)，详见 [公开或内网发布](content/publish.md)。
+在 http://127.0.0.1:4173/ 预览。开发模式监听 content、public、scripts 的修改，保存后刷新。运行 `npm test` 构建并执行断链、协议和示例检查。正式发布设置 `SITE_URL` 为含子路径的站点 URL，输出到 dist。仓库内含 [GitHub Pages 工作流](.github/workflows/pages.yml)，详见 [发布文档站](PUBLISHING.md)。
 
 ## 文档入口
+
+- [部署栖知中台和智能体装配平台](content/publish.md)
 
 - [第一次使用](content/quickstart.md) · [设计理念](content/philosophy.md)
 - [让 Agent 开发工作台](content/developer/index.md) · [API 参考](content/api/index.md)

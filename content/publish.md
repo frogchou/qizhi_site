@@ -1,54 +1,54 @@
 # 部署与发布
 
-栖知文档站由 Markdown 和接口契约生成。发布后的站点只提供静态文件，搜索在浏览器里运行。阅读文档无需安装桌面端，也无需给站点配置中台 Token。
+团队要提交工单、查看进度、下载成果，部署[栖知中台](#部署栖知中台)就够了。要把同事的工作经验做成新的智能体，再部署[智能体装配平台](#部署智能体装配平台)。公司已有中台时，让装配平台连接现有中台即可。
 
-## 先在本机预览
+两个服务可以装在同一台服务器上。中台负责执行工单，装配平台负责制作、测试和送审智能体。它们各有自己的访问地址和密钥。
 
-准备 Node.js 22 或更高版本，在站点项目根目录运行下面的命令。
+## 部署栖知中台
 
-```bash
-npm ci
-npm run dev
-```
+**[GitHub · 栖知中台单机部署说明](https://github.com/frogchou/qizhi_mg/blob/main/README.md#单机部署)**　·　[已有中台的升级与备份](https://github.com/frogchou/qizhi_mg/blob/main/README.md#升级与数据)
 
-打开 `http://127.0.0.1:4173/`。修改正文或样式后会自动重建，刷新页面查看。要换端口可用 `npm run dev -- --port 4190`。
+| 部署前要准备什么 | 具体要求 |
+| --- | --- |
+| 服务器和账号 | 一台启用 systemd 的 Linux 服务器。GitHub 示例使用全新的 Ubuntu、Bash 和有 sudo 权限的普通账号。 |
+| 安装工具 | Git、curl、Python 3、Node.js 22 最新补丁版或 24、Corepack。Corepack 会使用仓库指定的 pnpm 版本。 |
+| 数据库 | 安装 Docker Engine 和支持 `up --wait` 的 Compose 插件。仓库提供 PostgreSQL 16 的启动配置。 |
+| 执行工单的账号 | 将 Node.js 和 Codex CLI 装到服务账号能访问的位置。按说明创建 `middleground` 账号，用它登录 Codex，确认能访问模型服务。 |
+| 管理员令牌 | 生成并保存 32 至 128 位的随机令牌，只用英文字母、数字、下划线和短横线。首次登录控制台时要用到原文。 |
 
-## 发布到 GitHub Pages
+要让智能体查询公司的知识库，再向知识库管理员索取 RAGFlow 地址、API 密钥和数据集 ID。只用附件测试工单时可以跳过。
 
-适合公开文档。仓库内已准备 `.github/workflows/pages.yml`。第一次发布由仓库管理员决定访问范围和域名。
+按上面 GitHub 说明中的步骤创建服务账号、安装程序、生成配置，启动数据库、节点管理器和控制面。默认的本机控制台地址是 `http://127.0.0.1:3010/console/`，用管理员令牌登录。
 
-1. 把站点源码和锁文件推送到自己的 GitHub 仓库。忽略 `node_modules` 和 `dist`。
-2. 在仓库的 **Settings → Pages → Build and deployment** 中选择 **GitHub Actions** 作为来源。
-3. 在 **Actions** 里选择 **Publish documentation**，点 **Run workflow**。后续推送到 `main` 会自动检查并发布。
-4. 打开部署结果中的页面地址。分别访问首页、任一深层文档、`llms.txt` 和 `openapi/gateway.json`。如果启用了自定义域名，请确认工作流取得的站点地址和正式域名一致。
+**提交一张测试工单。** 在控制台批准「文件内容分析」和「质量管理与验收」，等两个版本都显示 `ready`。给一位同事开通个人令牌，请他上传一份测试周报，提交工单并下载整理好的报告。具体操作见 [GitHub 上的第一张工单示例](https://github.com/frogchou/qizhi_mg/blob/main/README.md#跑通第一张工单)。
 
-项目子路径可以正常工作。网页采用相对链接，工作流会根据 Pages 返回的站点地址生成绝对的 Agent 索引链接与站点地图。详见 [GitHub Pages 工作流说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
+## 部署智能体装配平台
 
-## 发布到企业内网
+**[GitHub · 智能体装配平台运行说明](https://github.com/frogchou/qizhi_agentsmaker/blob/main/README.md#运行)**　·　[中台端的接入配置](https://github.com/frogchou/qizhi_mg/blob/main/README.md#知识库与智能体装配)
 
-不希望文档公开时，可把同一份产物部署到公司静态服务器。将 `SITE_URL` 换成浏览器实际访问的完整地址，包括子目录。下面使用 Bash。
+先确认装配平台所在的机器能访问中台。一套中台就能同时负责试跑和正式送审。请中台管理员启用 `unified` 模式，配置集成密钥的摘要，另设一份密钥用于签发试跑回执。
 
-```bash
-npm ci
-SITE_URL='https://docs.example.com/qizhi/' npm test
-npm run preview
-```
+| 部署前要准备什么 | 具体要求 |
+| --- | --- |
+| 运行环境 | Python 3.10 或更高版本、Node.js 22 或更高版本、npm。用运行装配服务的系统账号登录 Codex CLI。 |
+| 连接中台 | 向中台管理员索取根地址和集成密钥，分别填入 `STUDIO_MIDDLE_URL` 和 `STUDIO_MIDDLE_KEY`。装配服务用它们查询资源、试跑和送审。 |
+| 桌面连接密钥 | 单独生成 `STUDIO_API_KEY`，给栖知桌面连接装配平台使用。中台集成密钥留在服务端。 |
+| 保存项目 | 准备服务账号可读写的目录。`STUDIO_DATA_DIR` 默认是项目下的 `data/`，保存项目数据库、资料和智能体包。 |
+| 生成和测试 | 准备 Docker 和中台指定的离线 Node 镜像，核对两边的镜像 ID。只管理项目、导入已有包或送审时，可以跳过本机 Docker。 |
 
-将 **dist 目录里的全部内容** 复制到服务器对应目录。例如把产物放在 `/srv/www/qizhi/`，在已有 HTTPS 的 Nginx 站点中添加下面的配置。
+从 [qizhi_agentsmaker 仓库](https://github.com/frogchou/qizhi_agentsmaker) 下载源码，为装配服务设置上表中的环境变量。在项目目录里运行 `npm ci` 安装依赖，再用 `python server.py` 启动服务。Linux 可用 `python3`。默认地址是 `http://127.0.0.1:3020`。
 
-```nginx
-location /qizhi/ {
-    root /srv/www;
-    index index.html;
-    try_files $uri $uri/ =404;
-}
-```
+**检查两条连接。** 用装配平台的桌面连接密钥访问 `/v1/assembly/health`，看到 `status` 为 `ok`，说明装配服务已经启动。保持在线，再访问 `/v1/assembly/contract`，确认能读到中台的规则和资源目录。可以直接用[这两条检查命令](studio/install.md#分别验证两条连接)。
 
-确保服务器允许读取 Markdown、JSON、文本和示例源码。若需要登录，请对这些文件和搜索索引应用同样的访问规则。每次构建完整替换站点目录或切换版本目录，避免已删除的旧页面仍能被访问。
+## 在栖知桌面填写地址
 
-## 维护文档
+| 在「设置」里打开 | 地址示例 | 填哪份凭据 |
+| --- | --- | --- |
+| [智能工厂 → 实时工厂](desktop/connect.md) | `http://127.0.0.1:3010` | 中台给每位同事签发的个人令牌 |
+| [装配平台 → 使用独立装配平台](desktop/assembly.md) | `http://127.0.0.1:3020` | 装配平台的 `STUDIO_API_KEY` |
 
-- 修改 `content/` 里的 Markdown，按模块存放，在 `scripts/layout.mjs` 登记导航。每篇文档以一个一级标题开始，二级标题会自动进入页内目录和搜索索引。
-- 更新接口时，同时维护 `public/openapi/` 中的契约、调用示例和版本依据。新增接口会随构建进入接口浏览器。
-- 运行 `npm test`，检查断链、示例工单和接口约定。构建产物位于 `dist/`。没有配置 `SITE_URL` 时，Agent 索引使用相对链接。
-- 在预览地址打开工单页，试一次搜索、复制本页和接口筛选。上线前用测试账号在目标环境做真实联调。
+这两个示例适用于服务和桌面在同一台电脑上，或已将端口转发到本机的情况。`127.0.0.1` 指当前电脑。服务器在别处时，填管理员提供的对应服务地址，例如 `https://factory.example.com` 和 `https://studio.example.com`。桌面里只填根地址，去掉 `/console/`、`/v1/` 等路径。
+
+## 发布第一个智能体
+
+在[智能体装配](studio/index.md)里建一个项目，填入工作要求和验收标准，生成候选包。可以先用样例试跑，核对结果后送审。管理员在中台批准该版本，节点自检通过后，版本状态会变成 `ready`。再用普通用户提交一张需要这项能力的工单，在执行记录里核对实际使用的版本。具体操作见[送审并查看正式状态](studio/workflow.md#送审并查看正式状态)。

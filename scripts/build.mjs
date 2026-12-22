@@ -48,7 +48,7 @@ const groups = {
   factory: '栖知中台',
   developer: '开发者文档',
   api: 'API 参考',
-  publish: '站点维护',
+  publish: '开发者文档',
   versions: '站点维护',
 }
 for (const item of fs.readdirSync('content', { recursive: true }).sort()) {
