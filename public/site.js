@@ -175,23 +175,25 @@ async function copy(value) {
   }
 }
 function setupBrief(brief) {
-  const field = get('#my-work')
-  const message = get('#agent-message')
-  const show = get('#show-brief')
-  const copyBrief = get('#copy-brief')
-  const jobs = all('.brief-jobs button')
+  const name = brief.dataset.kind
+  const field = brief.querySelector('textarea')
+  const message = brief.querySelector('.brief-message')
+  const show = brief.querySelector('.brief-show')
+  const copyBrief = brief.querySelector('.brief-copy')
+  const jobs = [...brief.querySelectorAll('.brief-jobs button')]
   const drafts = jobs.map((button) => button.dataset.start)
   const instructions = message.textContent
   let current = 0
 
   function update() {
+    if (!field) return
     const note = field.value.trim()
-    message.textContent = note ? instructions + '\n\n这是我的工作情况，请结合这些内容来问我。\n' + note : instructions
+    message.textContent = note ? instructions + '\n\n我的需求和工作流程\n' + note : instructions
   }
   function expand(open) {
     message.hidden = !open
     show.setAttribute('aria-expanded', String(open))
-    show.lastChild.textContent = open ? '收起完整指令' : '查看完整指令'
+    show.querySelector('span').textContent = (open ? '收起' : '查看') + name
   }
   jobs.forEach((button, index) => {
     button.onclick = () => {
@@ -202,13 +204,13 @@ function setupBrief(brief) {
       update()
     }
   })
-  field.oninput = update
+  if (field) field.oninput = update
   show.onclick = () => expand(message.hidden)
   copyBrief.onclick = async () => {
     update()
     try {
       await copy(message.textContent)
-      toast('已复制完整指令，请粘贴到你的 Agent 对话中')
+      toast(field ? '已复制开发指令，请发给装好 Skill 的 Agent' : '已复制安装指令，请粘贴到 Agent 对话里发送')
     } catch {
       expand(true)
       message.focus()
@@ -217,14 +219,13 @@ function setupBrief(brief) {
       const selection = window.getSelection()
       selection.removeAllRanges()
       selection.addRange(range)
-      toast('已选中完整指令，请手动复制')
+      toast('已选中' + name + '，请手动复制')
     }
   }
   for (const el of brief.querySelectorAll('[hidden]')) el.hidden = false
   expand(false)
 }
-const brief = get('#agent-brief')
-if (brief) setupBrief(brief)
+all('.agent-brief').forEach(setupBrief)
 
 document.addEventListener('click', async (event) => {
   const btn = event.target.closest('.copy,#copy-page')

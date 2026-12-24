@@ -1218,6 +1218,8 @@ dialog::backdrop,
 }
 #my-work {
   display: block;
+  field-sizing: content;
+  max-height: 42vh;
   width: 100%;
   font: 15px/1.75 var(--ui);
   color: var(--ink);
@@ -1244,23 +1246,23 @@ dialog::backdrop,
   width: 17px;
   height: 17px;
 }
-#show-brief {
+.brief-show {
   gap: 3px;
 }
-#show-brief[aria-expanded='true'] svg {
+.brief-show[aria-expanded='true'] svg {
   transform: rotate(90deg);
 }
-#copy-brief {
+.brief-copy {
   background: #1057ed;
   color: white;
   font-weight: 600;
   padding: 6px 19px;
   border-radius: 8px;
 }
-#copy-brief:hover {
+.brief-copy:hover {
   background: #0846cb;
 }
-#agent-message {
+.brief-message {
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
@@ -1268,9 +1270,31 @@ dialog::backdrop,
   font-size: 15px;
   overflow-wrap: anywhere;
 }
-.agent-brief + p {
-  font-size: 14px;
+#agent-install {
+  padding: 0;
+  margin: 12px 0;
+  background: none;
+  border: 0;
+}
+#agent-install .brief-actions {
+  justify-content: flex-end;
+  flex-direction: row-reverse;
+  gap: 18px;
+}
+#agent-install .brief-message {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+}
+#agent-install + p + p {
   color: var(--muted);
+  font-size: 14px;
+}
+article:has(#agent-install) h2 {
+  margin-top: 28px;
+  padding-top: 19px;
+  font-size: clamp(20px, 1.85vw, 25px);
 }
 article p:has(a[href$="skill-operations.png"]) {
   display: grid;
@@ -1301,21 +1325,27 @@ article a[href$="skill-development.png"]:hover img {
   .brief-jobs {
     display: grid;
     gap: 5px;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
   }
   .brief-jobs button {
     padding: 5px 0;
-    font-size: clamp(11px, 3.3vw, 14px);
+    font-size: 13px;
   }
   #my-work {
     font-size: 16px;
     padding: 10px;
   }
-  #copy-brief {
+  .brief-copy {
     padding-inline: 12px;
   }
   .brief-actions button {
     font-size: 13px;
+  }
+  #agent-install .brief-actions {
+    gap: 8px;
+  }
+  .brief-actions {
+    gap: 6px;
   }
   article p:has(a[href$="skill-operations.png"]) {
     grid-template-columns: 1fr;
@@ -1326,7 +1356,7 @@ article a[href$="skill-development.png"]:hover img {
   .agent-brief .brief-actions {
     display: none;
   }
-  .agent-brief #agent-message[hidden] {
+  .agent-brief .brief-message[hidden] {
     display: block !important;
   }
 }

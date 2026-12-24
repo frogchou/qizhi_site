@@ -42,7 +42,7 @@
 
 假如你每周都要整理会议记录，可以做一个自己的工作台。左边粘贴记录，右边列出待办，没人认领的事排在最前面。
 
-打开[Agent 开发指南](developer/index.md)，点「复制给 Agent」，把指令发给 Codex、Claude Code 或 WorkBuddy。你可以先讲一次开会的经过，也可以让它来问。Agent 会用栖知工作台 Skill 帮你做出一个 Windows 工作台。
+打开[Agent 开发指南](developer/index.md)，先把「安装指令」发给 Codex、Claude Code 或 WorkBuddy，装好栖知工作台 Skill。再写下你平时怎样整理会议记录、哪些事需要自己确认、最后想拿到什么，把「开发指令」发给装好 Skill 的 Agent。Agent 开发并测试后，会把 Windows 工作台程序和源码交给你。
 
 做运维的同事每天关心哪些服务出了问题、谁在处理。打开[运维值班看板](developer/workbench.md)，就能在网页上试着设巡检、记故障、请同事协作。要做会议记录工具，可以在电脑上运行[周会待办示例](developer/meeting.md)。
 

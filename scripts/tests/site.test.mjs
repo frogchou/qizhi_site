@@ -62,15 +62,21 @@ test('搜索索引、Markdown 原文、Agent 全文与发布地址同步', () =>
   assert.equal(index.filter((item) => !item.anchor).length, html.size)
 })
 
-test('Agent 指令与手动安装使用同一份 Skill，网页接口示例单独提供', () => {
+test('Agent 指南分开提供安装指令和开发指令，手动安装使用同一版本', () => {
   const guide = html.get('developer/index.html')
   const source = read('content/developer/index.md').replaceAll('\r\n', '\n')
-  const instructions = source.split('```text workbench\n')[1].split('\n```')[0]
-  const zip = instructions.split('\n').find((line) => line.startsWith('https://'))
+  const prompt = (name) => source.split('```text ' + name + '\n')[1].split('\n```')[0]
+  const install = prompt('install')
+  const develop = prompt('workbench')
+  const zip = install.split('\n').find((line) => line.startsWith('https://'))
   assert.ok(zip.startsWith('https://github.com/frogchou/qizhi_skill/releases/download/'))
   assert.ok(zip.endsWith('.zip') && guide.includes('href="' + zip + '"'))
-  assert.ok(guide.includes(instructions))
-  assert.ok(guide.includes('id="copy-brief"'))
+  assert.ok(guide.includes(install) && guide.includes(develop))
+  assert.ok(!develop.includes(zip) && develop.includes('qizhi-workbench-builder'))
+  assert.ok(develop.includes('EXE') && develop.includes('源码'))
+  assert.ok(guide.includes('id="copy-install"') && guide.includes('id="copy-brief"'))
+  assert.ok(guide.indexOf('id="copy-install"') < guide.indexOf('id="copy-brief"'))
+  assert.ok(guide.includes('财务对账') && guide.includes('差异清单'))
   assert.ok(!guide.includes('data-agent="true"'))
   assert.ok(html.get('developer/integration/index.html').includes('data-agent="true"'))
   assert.ok(html.get('developer/workbench/index.html').includes('data-agent="true"'))

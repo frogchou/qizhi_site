@@ -97,26 +97,30 @@ const common = [
   ['layers', '共享事务和项目资料', 'factory/transactions'],
   ['sliders-horizontal', '常见问题', 'faq'],
 ]
-export function workbenchBrief(instructions) {
+export function workbenchBrief(instructions, install) {
+  const name = install ? '安装指令' : '开发指令'
+  const action = install ? 'install' : 'brief'
+  const target = install ? 'install-message' : 'agent-message'
   const examples = [
     ['自己描述', ''],
     ['运维值班', '我做运维。每次接班先找等我补日志的工单，再看要验收的工单。我经常去查处理手册，查完回来想接着写刚才那段日志。'],
     ['研发交付', '我负责研发交付。早会上我想按待确认、研发中、已交付看需求。点开一项，先看到原来的要求和这次交来的文件，我再决定是否验收。'],
+    ['财务对账', '我负责财务对账。每天收到银行流水和收款台账后，先按流水号核对金额。请把金额不一致、重复登记和找不到对应记录的项目列在首页。点开一项，左右并排显示两份原始记录。由我逐笔确认后导出差异清单，不自动改账。'],
     ['客户服务', '我做客服。每天先看哪些客户还在等我回复，再查公司的退换货规定。希望答复草稿旁边能看到规定的原文和出处，最后由我核对、发送。'],
   ]
-  return `<section class="agent-brief" id="agent-brief" aria-label="工作台开发指令">
-    <div class="brief-fields" hidden>
-      <div class="brief-title"><label for="my-work">你平时怎么工作？</label><span>选填，留空让 Agent 来问</span></div>
+  return `<section class="agent-brief" id="agent-${action}" data-kind="${name}" aria-label="工作台${name}">
+    ${install ? '' : `<div class="brief-fields" hidden>
+      <div class="brief-title"><label for="my-work">我的需求和工作流程</label><span>选择岗位可填入示例</span></div>
       <div class="brief-jobs" role="group" aria-label="选择工作示例">
         ${examples.map(([name, text], i) => `<button type="button" aria-pressed="${i === 0}" data-start="${escape(text)}">${name}</button>`).join('')}
       </div>
-      <textarea id="my-work" rows="3" autocomplete="off" placeholder="比如，我每周都要整理会议记录，最怕漏掉没人认领的事。"></textarea>
+      <textarea id="my-work" rows="3" autocomplete="off" placeholder="我负责……收到……后，我先……然后……我希望工作台……最后由我确认……"></textarea>
+    </div>`}
+    <div class="brief-actions" hidden>
+      <button type="button" id="show-${action}" class="brief-show" aria-expanded="false" aria-controls="${target}">${icon('chevron-right')}<span>查看${name}</span></button>
+      <button type="button" id="copy-${action}" class="brief-copy">${icon('copy')}复制${name}</button>
     </div>
-    <div class="brief-actions">
-      <button type="button" id="show-brief" aria-expanded="false" aria-controls="agent-message" hidden>${icon('chevron-right')}查看完整指令</button>
-      <button type="button" id="copy-brief" hidden>${icon('copy')}复制给 Agent</button>
-    </div>
-    <div id="agent-message" tabindex="0" aria-label="完整指令">${escape(instructions)}</div>
+    <div id="${target}" class="brief-message" tabindex="0" aria-label="${name}">${escape(instructions)}</div>
   </section>`
 }
 
