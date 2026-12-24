@@ -167,7 +167,7 @@ write(
     '',
     '## 从这里开始',
     '',
-    `- [Agent 开发指南](${root}content/developer/index.md) 先安装 qizhi-workbench-builder，再根据用户的需求和工作流程开发、验证并交付 Windows 工作台和源码。`,
+    `- [Agent 开发指南](${root}content/developer/index.md) 安装 qizhi-workbench-builder，按用户的工作流程开发并交付 Windows 工作台和源码。先用演示数据试用，正式使用前必须连接公司中台。`,
     `- [工作台接口接入](${root}content/developer/integration.md) 自行开发网页和后端时选择接口、保存工单和检查权限。`,
     `- [运维值班看板](${root}content/developer/workbench.md) [单文件源码](${root}examples/ops.mjs)`,
     `- [周会待办示例](${root}examples/workbench.mjs)`,
