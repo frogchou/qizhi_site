@@ -174,6 +174,58 @@ async function copy(value) {
     if (!success) throw Error()
   }
 }
+function setupBrief(brief) {
+  const field = get('#my-work')
+  const message = get('#agent-message')
+  const show = get('#show-brief')
+  const copyBrief = get('#copy-brief')
+  const jobs = all('.brief-jobs button')
+  const drafts = jobs.map((button) => button.dataset.start)
+  const instructions = message.textContent
+  let current = 0
+
+  function update() {
+    const note = field.value.trim()
+    message.textContent = note ? instructions + '\n\n这是我的工作情况，请结合这些内容来问我。\n' + note : instructions
+  }
+  function expand(open) {
+    message.hidden = !open
+    show.setAttribute('aria-expanded', String(open))
+    show.lastChild.textContent = open ? '收起完整指令' : '查看完整指令'
+  }
+  jobs.forEach((button, index) => {
+    button.onclick = () => {
+      drafts[current] = field.value
+      current = index
+      field.value = drafts[current]
+      jobs.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
+      update()
+    }
+  })
+  field.oninput = update
+  show.onclick = () => expand(message.hidden)
+  copyBrief.onclick = async () => {
+    update()
+    try {
+      await copy(message.textContent)
+      toast('已复制完整指令，请粘贴到你的 Agent 对话中')
+    } catch {
+      expand(true)
+      message.focus()
+      const range = document.createRange()
+      range.selectNodeContents(message)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      toast('已选中完整指令，请手动复制')
+    }
+  }
+  for (const el of brief.querySelectorAll('[hidden]')) el.hidden = false
+  expand(false)
+}
+const brief = get('#agent-brief')
+if (brief) setupBrief(brief)
+
 document.addEventListener('click', async (event) => {
   const btn = event.target.closest('.copy,#copy-page')
   if (!btn) return

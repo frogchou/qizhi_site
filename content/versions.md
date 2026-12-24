@@ -8,6 +8,10 @@
 | 栖知中台 | [03e4330](https://github.com/frogchou/qizhi_mg/tree/03e433081c60a6f5c70428a017e86c19d4966638) | [控制面](https://github.com/frogchou/qizhi_mg/tree/03e433081c60a6f5c70428a017e86c19d4966638/apps/control-plane/src) · [网关实现](https://github.com/frogchou/qizhi_mg/blob/03e433081c60a6f5c70428a017e86c19d4966638/apps/api-gateway/src/server.ts) · [工单用例](https://github.com/frogchou/qizhi_mg/blob/03e433081c60a6f5c70428a017e86c19d4966638/tests/control-plane/api-orders.e2e-spec.ts) |
 | 智能体装配平台 | [1a7d40d](https://github.com/frogchou/qizhi_agentsmaker/tree/1a7d40df1b8bb07a625b8d29d607599feefc9db0) | [HTTP 路由](https://github.com/frogchou/qizhi_agentsmaker/blob/1a7d40df1b8bb07a625b8d29d607599feefc9db0/server.py) · [工作流](https://github.com/frogchou/qizhi_agentsmaker/blob/1a7d40df1b8bb07a625b8d29d607599feefc9db0/studio.py) |
 
+## 工作台开发套件
+
+[Agent 开发指南](developer/index.md)采用 [qizhi-workbench-builder v0.1.1 预览版](https://github.com/frogchou/qizhi_skill/releases/tag/v0.1.1)。2026 年 12 月 24 日核对了[技能说明和岗位示例](https://github.com/frogchou/qizhi_skill/tree/6dd85455bb32a13d5c238cf832a6f825865d3c2e)，页面截图来自该版本的演示环境。
+
 ## 已有部署怎样核对
 
 桌面端先看安装版本，再检查菜单是否因设置隐藏。工单网关可以免登录读取 `GET /api/v1/info` 的接口目录。装配服务对接中台时，使用服务端配置的集成身份获取中台契约。不要把集成密钥交给普通用户。

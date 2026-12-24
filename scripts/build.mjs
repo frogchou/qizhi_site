@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
-import { layout, escape, icon } from './layout.mjs'
+import { layout, escape, icon, workbenchBrief } from './layout.mjs'
 import { explorer, operations } from './explorer.mjs'
 import { buildOps } from './ops/build.mjs'
 
@@ -76,7 +76,10 @@ md.renderer.rules.fence = (tokens, i, options, context) => {
   const html = hljs.getLanguage(language)
     ? hljs.highlight(token.content, { language, ignoreIllegals: true }).value
     : escape(token.content)
-  const prompt = ['developer', 'developer/workbench'].includes(context.id) && language === 'text'
+  if (context.id === 'developer' && token.info === 'text workbench') {
+    return workbenchBrief(token.content.trim())
+  }
+  const prompt = ['developer/integration', 'developer/workbench'].includes(context.id) && language === 'text'
   const button = prompt ? codeButton.replace('复制代码', '复制需求和文档地址') : codeButton
   return `<pre${prompt ? ' data-agent="true"' : ''}><code class="hljs${language === 'text' ? ' wrap' : ''}">${html}</code>${button}</pre>`
 }
@@ -164,7 +167,8 @@ write(
     '',
     '## 从这里开始',
     '',
-    `- [Agent 开发指南](${root}content/developer/index.md)`,
+    `- [Agent 开发指南](${root}content/developer/index.md) 用 qizhi-workbench-builder 了解岗位需求，开发和验证 Windows 工作台。`,
+    `- [工作台接口接入](${root}content/developer/integration.md) 自行开发网页和后端时选择接口、保存工单和检查权限。`,
     `- [运维值班看板](${root}content/developer/workbench.md) [单文件源码](${root}examples/ops.mjs)`,
     `- [周会待办示例](${root}examples/workbench.mjs)`,
     `- [全文](${root}llms-full.txt)`,

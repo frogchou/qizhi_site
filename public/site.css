@@ -1163,6 +1163,173 @@ dialog::backdrop,
     gap: 16px;
   }
 }
+/* Agent 开发指南 */
+.agent-brief {
+  padding: 20px 22px;
+  margin: 22px 0 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-radius: 13px;
+  background: linear-gradient(115deg, var(--soft), color-mix(in srgb, var(--active) 62%, var(--paper)));
+}
+.agent-brief [hidden] {
+  display: none !important;
+}
+.brief-title,
+.brief-actions,
+.brief-jobs,
+.brief-actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brief-title {
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-bottom: 12px;
+}
+.brief-title label {
+  font-weight: 650;
+  color: var(--ink);
+  font-size: 18px;
+}
+.brief-title span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.brief-jobs {
+  font-size: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.brief-jobs button {
+  padding: 3px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.brief-jobs button:hover,
+.brief-jobs button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.brief-jobs button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 600;
+}
+#my-work {
+  display: block;
+  width: 100%;
+  font: 15px/1.75 var(--ui);
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 9px;
+  padding: 12px 14px;
+  min-height: 98px;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, var(--muted));
+  resize: vertical;
+}
+#my-work::placeholder {
+  color: var(--muted);
+}
+.brief-actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.brief-actions button {
+  min-height: 40px;
+  font-size: 14px;
+}
+.brief-actions svg {
+  width: 17px;
+  height: 17px;
+}
+#show-brief {
+  gap: 3px;
+}
+#show-brief[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+#copy-brief {
+  background: #1057ed;
+  color: white;
+  font-weight: 600;
+  padding: 6px 19px;
+  border-radius: 8px;
+}
+#copy-brief:hover {
+  background: #0846cb;
+}
+#agent-message {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  white-space: pre-wrap;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.agent-brief + p {
+  font-size: 14px;
+  color: var(--muted);
+}
+article p:has(a[href$="skill-operations.png"]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  text-align: center;
+  font-size: 14px;
+}
+article a[href$="skill-operations.png"],
+article a[href$="skill-development.png"] {
+  text-decoration: none;
+  color: var(--muted);
+}
+article a[href$="skill-operations.png"] img,
+article a[href$="skill-development.png"] img {
+  margin: 0 0 6px;
+  border: 1px solid var(--line);
+}
+article a[href$="skill-operations.png"]:hover img,
+article a[href$="skill-development.png"]:hover img {
+  border-color: var(--accent);
+}
+@media (max-width: 640px) {
+  .agent-brief {
+    padding: 14px;
+    margin-top: 16px;
+  }
+  .brief-jobs {
+    display: grid;
+    gap: 5px;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .brief-jobs button {
+    padding: 5px 0;
+    font-size: clamp(11px, 3.3vw, 14px);
+  }
+  #my-work {
+    font-size: 16px;
+    padding: 10px;
+  }
+  #copy-brief {
+    padding-inline: 12px;
+  }
+  .brief-actions button {
+    font-size: 13px;
+  }
+  article p:has(a[href$="skill-operations.png"]) {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .agent-brief .brief-fields,
+  .agent-brief .brief-actions {
+    display: none;
+  }
+  .agent-brief #agent-message[hidden] {
+    display: block !important;
+  }
+}
 @media print {
   header,
   .sidebar,
