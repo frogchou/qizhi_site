@@ -227,6 +227,16 @@ function setupBrief(brief) {
 }
 all('.agent-brief').forEach(setupBrief)
 
+const installMessage = get('#install-message')
+if (installMessage) {
+  const download = get('article a[href$="/qizhi_skill/releases"]')
+  import('./skill-release.js')
+    .then(({ refreshSkillDownload }) => refreshSkillDownload(installMessage, download))
+    .catch(() => {
+      // 离线或接口不可用时，保留 Markdown 中的发布页和安装指令。
+    })
+}
+
 document.addEventListener('click', async (event) => {
   const btn = event.target.closest('.copy,#copy-page')
   if (!btn) return

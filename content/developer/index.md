@@ -4,17 +4,18 @@
 
 ## 第一步　安装栖知工作台 Skill
 
-打开 Codex、Claude Code 或 WorkBuddy。点「复制安装指令」，粘贴到对话框里并发送。
+打开 Codex、Claude Code 或 WorkBuddy。点「复制安装指令」，粘贴到对话框里并发送。**更新 Skill 也用这条指令。**
 
 ```text install
-请为当前用户安装栖知工作台 Skill。先检查 qizhi-workbench-builder 是否已安装。如果没有，请从下面的地址下载，并按你支持的方式安装完整的 qizhi-workbench-builder 文件夹。
-https://github.com/frogchou/qizhi_skill/releases/download/v0.1.1/qizhi-workbench-builder-0.1.1.zip
-检查 SKILL.md、scripts 和 assets 是否齐全，确认你能使用这个 Skill。需要我手动导入时，告诉我具体怎么操作。这一步只安装和检查，等我发来工作需求后再开始开发。
+请为当前用户安装或更新栖知工作台 Skill（qizhi-workbench-builder）。
+从 https://github.com/frogchou/qizhi_skill/releases 选择最近发布的 qizhi-workbench-builder-版本号.zip，包含预览版。
+先检查本机 SKILL.md 中的 metadata.version。未安装就安装完整文件夹，版本较旧就更新，版本相同或更高就保留。不要覆盖本地修改。
+检查 SKILL.md、references、scripts 和 assets 是否齐全，告诉我当前版本和是否可用。需要我手动导入时，请说明操作步骤。等我发来工作需求后再开发。
 ```
 
-Agent 确认 `qizhi-workbench-builder` 已安装并可用后，继续第二步。
+Agent 报出版本号并确认 Skill 可用后，继续第二步。
 
-如果需要手动安装，[下载 Skill 压缩包（v0.1.1 预览版）](https://github.com/frogchou/qizhi_skill/releases/download/v0.1.1/qizhi-workbench-builder-0.1.1.zip)，按[安装说明](https://github.com/frogchou/qizhi_skill/blob/main/README.md#手动安装-skill)导入，再让 Agent 检查一次。
+手动安装时，[到 GitHub 发布页下载最新的工作台 Skill 压缩包（含预览版）](https://github.com/frogchou/qizhi_skill/releases)，按[安装说明](https://github.com/frogchou/qizhi_skill/blob/main/README.md#手动安装-skill)导入，再让 Agent 检查一次。
 
 ## 第二步　说明需求和工作流程
 
@@ -49,7 +50,7 @@ Agent 确认 `qizhi-workbench-builder` 已安装并可用后，继续第二步�
 
 **正式使用工作台前，必须先连接公司的栖知中台。** 连接后，你可以查阅公司知识库里向你开放的资料，按公司的工作流程提交和验收工单。团队把工作经验整理成智能体后，你也可以直接请它处理同类任务。
 
-1. 向管理员领取公司的「中台根地址」（以 `https://` 开头）和你本人的「普通用户令牌」。
+1. 向管理员领取「中台根地址」和你本人的「普通用户令牌」。优先使用管理员提供的 HTTPS 地址。
 2. 打开 Windows 工作台，点右上角的齿轮，进入「连接设置」。
 3. 填入「中台根地址」和「普通用户令牌」，点「连接中台」。令牌只填在工作台里，不要发给 Agent。
 

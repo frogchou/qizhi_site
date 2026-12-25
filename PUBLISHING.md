@@ -24,6 +24,12 @@ npm run dev
 
 项目子路径可以正常工作。网页采用相对链接，工作流会根据 Pages 返回的站点地址生成绝对的 Agent 索引链接与站点地图。详见 [GitHub Pages 工作流说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
 
+## 更新工作台 Skill
+
+只发布新版 Skill 时，无需重建文档站。请沿用 `vX.Y.Z` 标签，在 [qizhi_skill 的 GitHub Releases](https://github.com/frogchou/qizhi_skill/releases) 上传 `qizhi-workbench-builder-X.Y.Z.zip`。预览版也会显示。
+
+打开 Agent 开发指南时，浏览器会查询最近 10 条公开发布记录，按发布时间选择带对应 ZIP 的最新版本。安装指令和手动下载使用同一个包。GitHub 接口不可用时，两处都会保留发布页链接。可在发布后刷新指南，展开「查看安装指令」，检查它和手动下载链接中的版本号。
+
 ## 发布到企业内网
 
 不希望文档公开时，可把同一份产物部署到公司静态服务器。将 `SITE_URL` 换成浏览器实际访问的完整地址，包括子目录。下面使用 Bash。

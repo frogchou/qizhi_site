@@ -10,7 +10,9 @@
 
 ## 工作台开发套件
 
-[Agent 开发指南](developer/index.md)采用 [qizhi-workbench-builder v0.1.1 预览版](https://github.com/frogchou/qizhi_skill/releases/tag/v0.1.1)。2026 年 12 月 24 日核对了[技能说明和岗位示例](https://github.com/frogchou/qizhi_skill/tree/6dd85455bb32a13d5c238cf832a6f825865d3c2e)，页面截图来自该版本的演示环境。
+[Agent 开发指南](developer/index.md)从 [GitHub 发布页](https://github.com/frogchou/qizhi_skill/releases)获取最近发布的 Skill 安装包，包含预览版。要更新电脑上的 Skill，可以把第一步的「安装指令」再发给 Agent。已有工作台如需使用新版功能，请让 Agent 在原源码目录中[升级并重新编译](https://github.com/frogchou/qizhi_skill#升级已有工作台)。
+
+指南中的运维和研发截图来自 [2026 年 12 月 24 日核对的演示模板](https://github.com/frogchou/qizhi_skill/tree/6dd85455bb32a13d5c238cf832a6f825865d3c2e)。
 
 ## 已有部署怎样核对
 

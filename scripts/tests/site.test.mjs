@@ -68,11 +68,12 @@ test('Agent 指南分开提供安装指令和开发指令，手动安装使用�
   const prompt = (name) => source.split('```text ' + name + '\n')[1].split('\n```')[0]
   const install = prompt('install')
   const develop = prompt('workbench')
-  const zip = install.split('\n').find((line) => line.startsWith('https://'))
-  assert.ok(zip.startsWith('https://github.com/frogchou/qizhi_skill/releases/download/'))
-  assert.ok(zip.endsWith('.zip') && guide.includes('href="' + zip + '"'))
+  const releases = 'https://github.com/frogchou/qizhi_skill/releases'
+  assert.ok(install.includes(releases) && install.includes('预览版') && install.includes('metadata.version'))
+  assert.ok(guide.includes('href="' + releases + '"'))
+  assert.ok(!guide.includes(releases + '/download/') && !guide.includes(releases + '/latest'))
   assert.ok(guide.includes(install) && guide.includes(develop))
-  assert.ok(!develop.includes(zip) && develop.includes('qizhi-workbench-builder'))
+  assert.ok(!develop.includes(releases) && develop.includes('qizhi-workbench-builder'))
   assert.ok(develop.includes('EXE') && develop.includes('源码'))
   assert.ok(guide.includes('id="copy-install"') && guide.includes('id="copy-brief"'))
   assert.ok(guide.indexOf('id="copy-install"') < guide.indexOf('id="copy-brief"'))
